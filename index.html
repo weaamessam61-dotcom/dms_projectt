@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DMS – Dormitory Management System</title>
+<meta name="claude:search" content="Clickable prototype of a university Dormitory Management System. Users log in by role (student, supervisor, finance, maintenance, admin) and manage rooms, bookings, payments, maintenance requests, complaints and reports. Warm paper look with green accents.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f5f1e8;--card:#fffdf8;--ink:#1f2a24;--mut:#6b756e;--line:#e1dacb;--acc:#1f6b4f;--acc2:#e8f1ec;--bad:#b3392f;--warn:#b7791f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#151a17;--card:#1e2521;--ink:#ece8dc;--mut:#98a39c;--line:#303a34;--acc:#5fc79a;--acc2:#23332b;--bad:#f0877d;--warn:#e5b567}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#151a17;--card:#1e2521;--ink:#ece8dc;--mut:#98a39c;--line:#303a34;--acc:#5fc79a;--acc2:#23332b;--bad:#f0877d;--warn:#e5b567}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.lbox{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px}
+.logo{width:46px;height:46px;border-radius:12px;background:var(--acc);color:var(--bg);display:grid;place-items:center;font:700 20px Georgia,serif;margin-bottom:14px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+input.err,select.err,textarea.err{border-color:var(--bad)}
+.em{color:var(--bad);font-size:13px;margin-top:6px;min-height:18px}
+.btn{background:var(--acc);color:var(--card);border:0;border-radius:8px;padding:10px 16px;cursor:pointer;font-weight:600}
+.btn.s{padding:5px 10px;font-size:13px}.btn.o{background:transparent;color:var(--acc);border:1px solid var(--acc)}.btn.r{background:var(--bad)}
+.full{width:100%;margin-top:14px}
+.roles{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.roles button{border:1px solid var(--line);background:transparent;border-radius:20px;padding:4px 10px;font-size:12.5px;cursor:pointer}
+.app{display:flex;min-height:100vh}
+.side{width:210px;background:var(--card);border-right:1px solid var(--line);padding:16px 10px;display:flex;flex-direction:column;gap:4px;flex-shrink:0}
+.side h3{padding:0 8px 10px;font-size:18px}
+.side .nav{border:0;background:none;text-align:left;padding:9px 10px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between}
+.side .nav.on{background:var(--acc2);color:var(--acc);font-weight:600}
+.badge{background:var(--bad);color:#fff;border-radius:10px;font-size:11px;padding:0 6px}
+.main{flex:1;min-width:0;padding:22px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.who{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:var(--acc2);border-radius:10px;padding:12px}.stat b{font:700 24px Georgia,serif;display:block}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--mut);font-weight:500;font-size:12.5px}td,th{padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tag{padding:2px 9px;border-radius:10px;font-size:12px;background:var(--acc2);color:var(--acc)}
+.tag.w{background:#f6e8cc;color:var(--warn)}.tag.b{background:#f6dcd9;color:var(--bad)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tag.w{background:#3a3220}:root:not([data-theme="light"]) .tag.b{background:#3d2522}}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;z-index:9}
+.note{color:var(--mut);font-size:13px}
+@media(max-width:700px){.app{flex-direction:column}.side{width:100%;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}.side h3{display:none}.side .nav{white-space:nowrap;gap:6px}.main{padding:14px}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const USERS={student:{n:"Ahmed Hassan",e:"student@dms.edu"},supervisor:{n:"Dr. Mona Adel",e:"supervisor@dms.edu"},finance:{n:"Sara Khaled",e:"finance@dms.edu"},maintenance:{n:"Omar Fathy",e:"maint@dms.edu"},admin:{n:"Admin",e:"admin@dms.edu"}};
+const NAV={student:["Rooms","My Booking","Payments","Maintenance","Complaints","Notifications"],supervisor:["Requests","Students","Rooms","Complaints"],finance:["Payments"],maintenance:["Maintenance"],admin:["Users","Rooms","Reports"]};
+const D={
+students:[["S101","Ahmed Hassan","CS","2","0100111222"],["S102","Mariam Ali","Eng","3","0100333444"],["S103","Youssef Nabil","Med","1","0100555666"]],
+rooms:[["A-101","Building A",2,"Available"],["A-102","Building A",3,"Occupied"],["B-201","Building B",2,"Available"],["B-202","Building B",4,"Occupied"]],
+reqs:[["R1","S102","Booking","B-201","Pending"],["R2","S103","Room Transfer","A-101","Pending"]],
+pays:[["S101","4,500","2026-09-01","Cash","Paid"],["S102","4,500","2026-09-03","Card","Paid"],["S103","4,500","-","-","Outstanding"]],
+maint:[["M1","A-102","Broken light","Open"],["M2","B-202","Water leak","In Progress"]],
+comp:[["C1","S101","Noise at night","Open"]],
+users:[["Ahmed Hassan","student@dms.edu","Student"],["Dr. Mona Adel","supervisor@dms.edu","Supervisor"],["Sara Khaled","finance@dms.edu","Finance Staff"]],
+notes:["Your booking request was received.","Maintenance request M1 is now Open."]};
+let role=null,page=null,toastT;
+const $=s=>document.querySelector(s);
+const tag=t=>`<span class="tag ${/Pending|Open|Progress/.test(t)?'w':/Outstanding|Rejected|Occupied/.test(t)?'b':''}">${t}</span>`;
+function toast(m){clearTimeout(toastT);let t=$(".toast");if(!t){t=document.createElement("div");t.className="toast";document.body.appendChild(t)}t.textContent=m;toastT=setTimeout(()=>t.remove(),2200)}
+function table(h,rows,act){return `<div class="tw"><table><tr>${h.map(x=>`<th>${x}</th>`).join("")}${act?"<th></th>":""}</tr>${rows.map((r,i)=>`<tr>${r.map((c,j)=>`<td>${j==r.length-1&&/^(Pending|Open|In Progress|Paid|Outstanding|Occupied|Available|Done|Resolved|Approved|Rejected)$/.test(c)?tag(c):c}</td>`).join("")}${act?`<td>${act(r,i)}</td>`:""}</tr>`).join("")}</table></div>`}
+const FN={};
+function form(id,fields,btn,fn){FN[id]=fn;return `<div class="card"><div class="row">${fields.map(f=>`<div><label>${f[0]}</label>${f[2]?`<select data-f="${id}">${f[2].map(o=>`<option>${o}</option>`).join("")}</select>`:`<input data-f="${id}" type="${f[1]||'text'}">`}</div>`).join("")}</div><div class="em" id="e-${id}"></div><button class="btn" onclick="submitF('${id}')">${btn}</button></div>`}
+function submitF(id){const fn=FN[id];const els=[...document.querySelectorAll(`[data-f="${id}"]`)];let bad=false;els.forEach(e=>{const x=!e.value.trim();e.classList.toggle("err",x);bad=bad||x});
+ $("#e-"+id).textContent=bad?"Please fill in all required fields.":"";if(bad)return;fn(els.map(e=>e.value));toast("Saved successfully");go(page)}
+function login(){const e=$("#em").value.trim(),p=$("#pw").value;const r=Object.keys(USERS).find(k=>USERS[k].e==e);
+ $("#lerr").textContent=!e||!p?"Email and password are required.":!r||p.length<3?"Invalid email or password.":"";if(!e||!p||!r||p.length<3)return;role=r;go(NAV[r][0])}
+function quick(r){$("#em").value=USERS[r].e;$("#pw").value="1234"}
+function out(){role=null;page=null;draw()}
+function switchRole(r){role=r;go(NAV[r][0])}
+const FR={"student|Rooms":"FR5–FR6","student|My Booking":"FR7, FR10–FR12","student|Complaints":"FR20–FR21","student|Notifications":"FR22","supervisor|Requests":"FR8–FR11","supervisor|Complaints":"FR20–FR21","student|Payments":"FR13–FR16","student|Maintenance":"FR17–FR19","supervisor|Students":"FR3–FR4","supervisor|Rooms":"FR5–FR6","finance|Payments":"FR13–FR16","maintenance|Maintenance":"FR17–FR19","admin|Users":"FR1–FR2","admin|Rooms":"FR5–FR6","admin|Reports":"FR24"};
+function go(p){page=p;draw()}
+function draw(){const R=$("#root");if(!role){R.innerHTML=`<div class="login"><div class="lbox"><div class="logo">D</div><h1>Dormitory Management System</h1><p class="note">Sign in to see only the functions of your role. (FR1–FR2)</p>
+<label>Email</label><input id="em" type="email" placeholder="name@dms.edu"><label>Password</label><input id="pw" type="password" placeholder="••••••" onkeydown="if(event.key=='Enter')login()">
+<div class="em" id="lerr"></div><button class="btn full" onclick="login()">Log in</button>
+<label>Demo accounts (tap to fill)</label><div class="roles">${Object.keys(USERS).map(r=>`<button onclick="quick('${r}')">${r}</button>`).join("")}</div></div></div>`;return}
+ const nn=D.notes.length;
+ R.innerHTML=`<div class="app"><nav class="side"><h3>DMS</h3>${NAV[role].map(n=>`<button class="nav ${n==page?'on':''}" onclick="go('${n}')">${n}${n=="Notifications"?`<span class="badge">${nn}</span>`:""}</button>`).join("")}</nav>
+ <main class="main"><div class="top"><h2>${page} ${FR[role+'|'+page]?`<span class="tag" style="font:600 12px system-ui">${FR[role+'|'+page]}</span>`:''}</h2><div class="who">Role: <select style="width:auto;padding:5px 8px" onchange="switchRole(this.value)">${Object.keys(USERS).map(r=>`<option value="${r}" ${r==role?'selected':''}>${r}</option>`).join('')}</select> <button class="btn s o" onclick="out()">Log out</button></div></div><div id="pg"></div></main></div>`;
+ $("#pg").innerHTML=(V[role+"|"+page]||(()=>""))()}
+const free=()=>D.rooms.filter(r=>r[3]=="Available");
+const roomsView=()=>`<div class="grid" style="margin-bottom:14px"><div class="stat"><b>${free().length}</b>Available</div><div class="stat"><b>${D.rooms.length-free().length}</b>Occupied</div></div><div class="card">${table(["Room","Building","Capacity","Status"],D.rooms)}</div>`;
+const roomsEdit=()=>roomsView()+`<h3>Add / edit room</h3>`+form("rm",[["Building name"],["Room number"],["Capacity","number"],["Status","",["Available","Occupied"]]],"Save room",v=>D.rooms.push([v[1],v[0],+v[2],v[3]]));
+const V={
+"student|Rooms":roomsView,
+"student|My Booking":()=>`<div class="card"><b>Current request:</b> Room B-201 ${tag("Pending")}</div><h3>Submit booking request</h3>`+form("bk",[["Student ID"],["Semester","",["Fall 2026","Spring 2027"]],["Preferred room","",free().map(r=>r[0])],["Details"]],"Submit request",v=>{D.reqs.push(["R"+(D.reqs.length+1),v[0],"Booking",v[2],"Pending"]);D.notes.push("Booking request submitted.")})+`<h3>Room transfer</h3>`+form("tr",[["Reason"],["Target room","",free().map(r=>r[0])]],"Request transfer",v=>D.reqs.push(["R"+(D.reqs.length+1),"S101","Room Transfer",v[1],"Pending"])),
+"student|Payments":()=>`<div class="card">${table(["Student","Amount (EGP)","Date","Method","Status"],D.pays.filter(p=>p[0]=="S101"))}</div><p class="note">View only. Payments are recorded by Finance Staff.</p>`,
+"student|Maintenance":()=>`<div class="card">${table(["ID","Room","Problem","Status"],D.maint)}</div>`+form("mt",[["Room"],["Problem description"]],"Submit request",v=>D.maint.push(["M"+(D.maint.length+1),v[0],v[1],"Open"])),
+"student|Complaints":()=>`<div class="card">${table(["ID","Student","Complaint","Status"],D.comp.filter(c=>c[1]=="S101"))}</div>`+form("cp",[["Complaint"]],"Submit complaint",v=>D.comp.push(["C"+(D.comp.length+1),"S101",v[0],"Open"])),
+"student|Notifications":()=>`<div class="card">${D.notes.map(n=>`<p>🔔 ${n}</p>`).join("")}</div>`,
+"supervisor|Requests":()=>`<div class="card">${table(["ID","Student","Type","Room","Status"],D.reqs,(r,i)=>r[4]=="Pending"?`<button class="btn s" onclick="dec(${i},'Approved')">Approve</button> <button class="btn s r" onclick="dec(${i},'Rejected')">Reject</button>`:"")}</div><p class="note">Approving assigns the room and notifies the student.</p>`,
+"supervisor|Students":()=>`<div class="card"><label>Search</label><input placeholder="Student ID or name" oninput="filt(this.value)"><div id="st">${stT(D.students)}</div></div><h3>Add student</h3>`+form("st",[["Student ID"],["Name"],["Department"],["Academic year","number"],["Phone"]],"Save student",v=>D.students.push(v)),
+"supervisor|Rooms":roomsEdit,
+"supervisor|Complaints":()=>`<div class="card">${table(["ID","Student","Complaint","Status"],D.comp,(r,i)=>r[3]!="Resolved"?`<button class="btn s" onclick="D.comp[${i}][3]='Resolved';toast('Complaint resolved');go(page)">Resolve</button>`:"")}</div>`,
+"finance|Payments":()=>{const o=D.pays.filter(p=>p[4]=="Outstanding").length;return `<div class="grid" style="margin-bottom:14px"><div class="stat"><b>${D.pays.length-o}</b>Paid</div><div class="stat"><b>${o}</b>Outstanding</div></div><div class="card">${table(["Student","Amount","Date","Method","Status"],D.pays,(r,i)=>r[4]!="Paid"?`<button class="btn s" onclick="D.pays[${i}][4]='Paid';toast('Status updated');go(page)">Mark paid</button>`:"")}</div><h3>Record payment</h3>`+form("py",[["Student ID"],["Amount","number"],["Payment date","date"],["Method","",["Cash","Card","Transfer"]]],"Record payment",v=>D.pays.push([v[0],v[1],v[2],v[3],"Paid"]))+`<p class="note">Records only. No online transactions.</p>`},
+"maintenance|Maintenance":()=>`<div class="card">${table(["ID","Room","Problem","Status"],D.maint,(r,i)=>r[3]!="Done"?`<button class="btn s o" onclick="ms(${i})">${r[3]=="Open"?"Start":"Complete"}</button>`:"")}</div>`,
+"admin|Users":()=>`<div class="card">${table(["Name","Email","Role"],D.users)}</div><h3>Create account</h3>`+form("us",[["Name"],["Email","email"],["Phone"],["Role","",["Student","Supervisor","Finance Staff","Maintenance Staff"]]],"Create account",v=>D.users.push([v[0],v[1],v[3]])),
+"admin|Rooms":roomsEdit,
+"admin|Reports":()=>`<div class="card"><div class="row"><div><label>Report type</label><select id="rt"><option>Student records</option><option>Room occupancy</option><option>Bookings</option><option>Payments</option><option>Maintenance</option><option>Complaints</option></select></div><div><label>Period</label><select><option>This month</option><option>This semester</option></select></div></div><button class="btn full" onclick="rep()">Generate report</button></div><div id="rp"></div>`
+};
+V["supervisor|Students"]=V["supervisor|Students"];
+function stT(a){return table(["ID","Name","Dept","Year","Phone"],a)}
+function filt(q){q=q.toLowerCase();$("#st").innerHTML=stT(D.students.filter(s=>s.join(" ").toLowerCase().includes(q)))}
+function dec(i,s){D.reqs[i][4]=s;if(s=="Approved"){const r=D.rooms.find(x=>x[0]==D.reqs[i][3]);if(r)r[3]="Occupied"}D.notes.push("Request "+D.reqs[i][0]+" "+s.toLowerCase()+".");toast("Student notified");go(page)}
+function ms(i){D.maint[i][3]=D.maint[i][3]=="Open"?"In Progress":"Done";if(D.maint[i][3]=="Done")D.notes.push("Maintenance request "+D.maint[i][0]+" completed.");toast("Status updated");go(page)}
+function rep(){const t=$("#rt").value;$("#rp").innerHTML=`<div class="card"><h3>${t}</h3><div class="grid" style="margin-top:10px"><div class="stat"><b>${D.students.length}</b>Students</div><div class="stat"><b>${D.rooms.filter(r=>r[3]=="Occupied").length}/${D.rooms.length}</b>Rooms occupied</div><div class="stat"><b>${D.pays.filter(p=>p[4]!="Paid").length}</b>Outstanding payments</div><div class="stat"><b>${D.maint.filter(m=>m[3]!="Done").length}</b>Open maintenance</div></div></div>`}
+draw();
+</script>
+</body>
+</html>
